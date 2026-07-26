@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG App</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>RAG SYSTEM</h1>
+        
+        <div class="main-content">
+            <aside class="sidebar">
+                <div class="sidebar-card">
+                    <div class="sidebar-title">ИНСТРУКЦИЯ</div>
+                    <div class="sidebar-content">
+                        <div class="instruction-step">
+                            <span class="step-number">1</span>
+                            <div class="step-text">Загрузите PDF или TXT файл с документом</div>
+                        </div>
+                        <div class="instruction-step">
+                            <span class="step-number">2</span>
+                            <div class="step-text">Дождитесь обработки файла</div>
+                        </div>
+                        <div class="instruction-step">
+                            <span class="step-number">3</span>
+                            <div class="step-text">Задайте вопрос по содержимому документа</div>
+                        </div>
+                        <div class="instruction-step">
+                            <span class="step-number">4</span>
+                            <div class="step-text">Получите ответ с указанием источников</div>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="tip">
+                            <div class="tip-title">СОВЕТ</div>
+                            <div class="tip-text">Задавайте конкретные вопросы по теме документа. Помощник отвечает только на основе загруженного файла.</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+            
+            <div class="content-area">
+                <div class="card">
+            <div class="card-title">ЗАГРУЗКА ФАЙЛА</div>
+            <form id="uploadForm">
+                <div class="file-input-wrapper">
+                    <label class="file-input-label" for="fileInput">
+                        <span id="fileLabel">[ ВЫБРАТЬ ФАЙЛ .txt / .pdf ]</span>
+                    </label>
+                    <input type="file" id="fileInput" accept=".txt,.pdf" />
+                </div>
+                <button type="submit" class="btn btn-full" id="uploadBtn" disabled>
+                    ЗАГРУЗИТЬ
+                </button>
+            </form>
+            <div id="progressContainer" class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <div class="progress-text" id="progressText">Подготовка...</div>
+                <div id="progressStages" class="progress-stages"></div>
+            </div>
+            <div id="uploadStatus" class="status"></div>
+            <div id="loadedDocument" class="loaded-document" style="display: none;">
+                <span class="doc-name" id="docName"></span>
+                <button class="doc-remove" id="removeDocBtn" title="Удалить документ">×</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">ДОКУМЕНТЫ</div>
+            <div id="documentsList" class="documents-list">
+                <div class="no-document" id="noDocumentsMessage">> НЕТ СОХРАНЁННЫХ ДОКУМЕНТОВ</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">ТЕРМИНАЛ</div>
+                <div class="card-header-actions">
+                    <button id="clearChatBtn" class="btn btn-small btn-danger" disabled title="Очистить чат и контекст">ОЧИСТИТЬ</button>
+                    <button id="exportBtn" class="btn btn-small" disabled title="Экспорт истории в Markdown">ЭКСПОРТ</button>
+                </div>
+            </div>
+            <div id="chatMessages" class="chat-messages">
+                <div class="no-document" id="noDocMessage">
+                    > ОЖИДАНИЕ ФАЙЛА...
+                </div>
+            </div>
+            <div class="chat-input-wrapper">
+                <input type="text" id="queryInput" class="chat-input" placeholder="> Введите запрос..." disabled />
+                <button id="sendBtn" class="btn" disabled>ОТПРАВИТЬ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const uploadForm = document.getElementById('uploadForm');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const fileLabel = document.getElementById('fileLabel');
+        const queryInput = document.getElementById('queryInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatMessages = document.getElementById('chatMessages');
+        const noDocMessage = document.getElementById('noDocMessage');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const progressStages = document.getElementById('progressStages');
+        const loadedDocument = document.getElementById('loadedDocument');
+        const docName = document.getElementById('docName');
+        const removeDocBtn = document.getElementById('removeDocBtn');
+        const documentsList = document.getElementById('documentsList');
+        const noDocumentsMessage = document.getElementById('noDocumentsMessage');
+        const exportBtn = document.getElementById('exportBtn');
+        const clearChatBtn = document.getElementById('clearChatBtn');
+
+        let documentLoaded = false;
+        let currentDocumentId = null;
+        let documents = [];
+
+        // ===== История чата (localStorage) =====
+        const CHAT_HISTORY_KEY = 'rag_chat_history';
+
+        // Получить всё хранилище историй
+        function getChatHistoryStorage() {
+            try {
+                return JSON.parse(localStorage.getItem(CHAT_HISTORY_KEY) || '{}');
+            } catch (e) {
+                console.error('Error reading chat history:', e);
+                return {};
+            }
+        }
+
+        // Сохранить всё хранилище историй
+        function saveChatHistoryStorage(data) {
+            try {
+                localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(data));
+            } catch (e) {
+                console.error('Error saving chat history:', e);
+            }
+        }
+
+        // Добавить сообщение в историю документа
+        function saveMessageToHistory(documentId, message) {
+            if (!documentId) return;
+            const storage = getChatHistoryStorage();
+            if (!storage[documentId]) storage[documentId] = [];
+            storage[documentId].push(message);
+            saveChatHistoryStorage(storage);
+        }
+
+        // Очистить историю конкретного документа
+        function clearChatHistoryForDocument(documentId) {
+            if (!documentId) return;
+            const storage = getChatHistoryStorage();
+            delete storage[documentId];
+            saveChatHistoryStorage(storage);
+        }
+
+        // Отрендерить сохранённую историю документа в чат
+        function renderChatHistory(documentId) {
+            // Очищаем текущий чат, оставляем только плейсхолдер
+            const items = chatMessages.querySelectorAll('.message');
+            items.forEach(item => item.remove());
+
+            if (!documentId) {
+                noDocMessage.style.display = 'block';
+                noDocMessage.textContent = '> ОЖИДАНИЕ ФАЙЛА...';
+                exportBtn.disabled = true;
+                clearChatBtn.disabled = true;
+                return;
+            }
+
+            const storage = getChatHistoryStorage();
+            const history = storage[documentId] || [];
+
+            if (history.length === 0) {
+                noDocMessage.style.display = 'block';
+                noDocMessage.textContent = '> НЕТ СООБЩЕНИЙ. ЗАДАЙТЕ ВОПРОС.';
+                exportBtn.disabled = true;
+                clearChatBtn.disabled = true;
+                return;
+            }
+
+            noDocMessage.style.display = 'none';
+            exportBtn.disabled = false;
+            clearChatBtn.disabled = false;
+            for (const msg of history) {
+                appendMessageToDom(msg.text, msg.role, msg.sources);
+            }
+        }
+
+        // Экспорт истории чата документа в Markdown-файл
+        function exportChatHistory(documentId) {
+            if (!documentId) {
+                alert('Нет активного документа для экспорта');
+                return;
+            }
+            const storage = getChatHistoryStorage();
+            const history = storage[documentId] || [];
+            if (history.length === 0) {
+                alert('История чата пуста');
+                return;
+            }
+
+            const doc = documents.find(d => d.id === documentId);
+            const docName = doc ? doc.fileName : 'document';
+
+            let md = `# История чата: ${docName}\n\n`;
+            md += `> Экспортировано: ${new Date().toLocaleString('ru-RU')}\n\n`;
+            md += `---\n\n`;
+
+            for (const msg of history) {
+                const time = new Date(msg.timestamp).toLocaleString('ru-RU');
+                if (msg.role === 'user') {
+                    md += `## 🧑 Пользователь _(${time})_\n\n${msg.text}\n\n`;
+                } else {
+                    md += `## 🤖 Ассистент _(${time})_\n\n${msg.text}\n\n`;
+                    if (msg.sources && msg.sources.length > 0) {
+                        md += `**Источники:**\n\n`;
+                        msg.sources.forEach((s, i) => {
+                            let info = `[${i + 1}]`;
+                            if (s.metadata?.source === 'pdf' && s.metadata.pageNumber) {
+                                info += ` стр. ${s.metadata.pageNumber}`;
+                            }
+                            info += ` (${(s.score * 100).toFixed(0)}%)`;
+                            md += `- ${info} ${s.text.substring(0, 120).replace(/\n/g, ' ')}...\n`;
+                        });
+                        md += `\n`;
+                    }
+                }
+                md += `---\n\n`;
+            }
+
+            const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `chat-${docName.replace(/\.[^.]+$/, '')}-${Date.now()}.md`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Очистить чат: UI + localStorage-история документа + серверный контекст
+        async function clearChat() {
+            if (!currentDocumentId) return;
+            if (!confirm('Очистить чат? История диалога для этого документа будет удалена.')) return;
+
+            clearChatBtn.disabled = true;
+            try {
+                // Сбрасываем серверный контекст чата
+                await fetch('/api/chat/history', { method: 'DELETE' });
+            } catch (e) {
+                console.error('Error clearing server chat history:', e);
+            }
+
+            // Очищаем localStorage-историю текущего документа
+            clearChatHistoryForDocument(currentDocumentId);
+
+            // Очищаем DOM: удаляем все сообщения, показываем плейсхолдер
+            const items = chatMessages.querySelectorAll('.message');
+            items.forEach(item => item.remove());
+            noDocMessage.style.display = 'block';
+            noDocMessage.textContent = '> НЕТ СООБЩЕНИЙ. ЗАДАЙТЕ ВОПРОС.';
+
+            // Экспорт тоже недоступен — истории нет
+            exportBtn.disabled = true;
+        }
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                fileLabel.textContent = file.name;
+                uploadBtn.disabled = false;
+            } else {
+                fileLabel.textContent = 'Выберите файл (.txt или .pdf)';
+                uploadBtn.disabled = true;
+            }
+        });
+
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<span class="loading loading-dark"></span> Обработка...';
+            uploadStatus.className = 'status';
+            uploadStatus.textContent = '';
+            
+            // Показываем прогресс-бар
+            progressContainer.classList.add('active');
+            progressFill.style.width = '0%';
+            progressText.textContent = 'Подключение...';
+            renderProgressStages();
+
+            // Подключаемся к SSE для отслеживания прогресса
+            const eventSource = new EventSource('/api/progress');
+            
+            eventSource.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                updateProgress(data.percent, data.message, data);
+                
+                if (data.percent >= 100) {
+                    eventSource.close();
+                }
+            };
+            
+            eventSource.onerror = () => {
+                eventSource.close();
+            };
+
+            // Ждём установки SSE-соединения, чтобы не пропустить ранние события
+            await new Promise(resolve => {
+                if (eventSource.readyState === EventSource.OPEN) {
+                    resolve();
+                } else {
+                    eventSource.addEventListener('open', resolve, { once: true });
+                    // Подстраховка: если SSE не открылось за 2с — стартуем всё равно
+                    setTimeout(resolve, 2000);
+                }
+            });
+
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    updateProgress(100, 'Готово!');
+                    
+                    documentLoaded = true;
+                    currentDocumentId = data.documentId || null;
+                    queryInput.disabled = false;
+                    sendBtn.disabled = false;
+                    noDocMessage.style.display = 'none';
+                    
+                    // Сбрасываем поле выбора файла для следующей загрузки
+                    fileInput.value = '';
+                    fileLabel.textContent = '[ ВЫБРАТЬ ФАЙЛ .txt / .pdf ]';
+                    uploadBtn.disabled = true;
+                    
+                    // Обновляем список документов
+                    if (data.documents) {
+                        documents = data.documents;
+                        renderDocumentsList();
+                    } else {
+                        await loadDocumentsList();
+                    }
+                    
+                    // Показываем загруженный документ и актуальное число фрагментов
+                    showLoadedDocument(data.fileName);
+                    
+                    // Скрываем прогресс через 1 сек
+                    setTimeout(() => {
+                        progressContainer.classList.remove('active');
+                        eventSource.close();
+                    }, 1000);
+                } else {
+                    progressContainer.classList.remove('active');
+                    eventSource.close();
+                    uploadStatus.className = 'status error';
+                    uploadStatus.textContent = data.error;
+                }
+            } catch (error) {
+                progressContainer.classList.remove('active');
+                eventSource.close();
+                uploadStatus.className = 'status error';
+                uploadStatus.textContent = 'Ошибка при загрузке файла';
+            } finally {
+                uploadBtn.innerHTML = 'Загрузить';
+                uploadBtn.disabled = false;
+            }
+        });
+
+        function updateProgress(percent, text, event) {
+            progressFill.style.width = percent + '%';
+            progressText.textContent = text + ' (' + percent + '%)';
+            if (event && event.stage) {
+                updateProgressStage(event.stage, event.status, event.detail);
+            }
+        }
+
+        // Список этапов в порядке отображения
+        const PROGRESS_STAGES = [
+            { id: 'analyze', label: 'Анализ файла' },
+            { id: 'extract', label: 'Извлечение текста' },
+            { id: 'embeddings', label: 'Генерация эмбеддингов' },
+            { id: 'save', label: 'Сохранение в хранилище' },
+            { id: 'finalize', label: 'Финализация' }
+        ];
+
+        function renderProgressStages() {
+            progressStages.innerHTML = '';
+            for (const stage of PROGRESS_STAGES) {
+                const row = document.createElement('div');
+                row.className = 'progress-stage';
+                row.dataset.stageId = stage.id;
+                row.innerHTML = `
+                    <span class="progress-stage-icon">[—]</span>
+                    <span class="progress-stage-label">${stage.label}</span>
+                    <span class="progress-stage-detail"></span>
+                `;
+                progressStages.appendChild(row);
+            }
+        }
+
+        function updateProgressStage(stageId, status, detail) {
+            const row = progressStages.querySelector(`[data-stage-id="${stageId}"]`);
+            if (!row) return;
+            row.classList.remove('pending', 'active', 'done');
+            row.classList.add(status || 'pending');
+            const icon = row.querySelector('.progress-stage-icon');
+            if (status === 'done') icon.textContent = '[✓]';
+            else if (status === 'active') icon.textContent = '[⌀]';
+            else icon.textContent = '[—]';
+            const detailEl = row.querySelector('.progress-stage-detail');
+            detailEl.textContent = detail || '';
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // ===== Рендер ответа: markdown + подсветка кода =====
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Рендерит inline-текст для user-сообщений: escape HTML, inline code, переносы.
+        function renderInline(text) {
+            const parts = [];
+            let lastIndex = 0;
+            const inlineRegex = /`([^`\n]+)`/g;
+            let m;
+            while ((m = inlineRegex.exec(text)) !== null) {
+                if (m.index > lastIndex) {
+                    parts.push({ type: 'text', content: text.slice(lastIndex, m.index) });
+                }
+                parts.push({ type: 'code', content: m[1] });
+                lastIndex = m.index + m[0].length;
+            }
+            if (lastIndex < text.length) {
+                parts.push({ type: 'text', content: text.slice(lastIndex) });
+            }
+            return parts.map(p => {
+                if (p.type === 'code') {
+                    return `<code class="inline-code">${escapeHtml(p.content)}</code>`;
+                }
+                return escapeHtml(p.content).replace(/\n/g, '<br>');
+            }).join('');
+        }
+
+        // Рендерит ответ ассистента: markdown (заголовки, жирный, списки, цитаты [1]) + code-блоки.
+        function renderAnswer(text) {
+            if (typeof marked !== 'undefined') {
+                return marked.parse(text);
+            }
+            // Fallback: хотя бы переносы и экранирование
+            return escapeHtml(text).replace(/\n/g, '<br>');
+        }
+
+        // Применяет подсветку синтаксиса ко всем code-блокам внутри элемента.
+        // Вызывать ТОЛЬКО после вставки HTML в DOM.
+        function applyHighlight(root) {
+            if (typeof hljs === 'undefined') return;
+            root.querySelectorAll('pre code').forEach(block => {
+                try { hljs.highlightElement(block); } catch (e) { /* ignore */ }
+            });
+        }
+
+        // Создаёт bubble ассистента для стриминга и возвращает API для управления им.
+        // Возвращает: { setSources, appendToken, finalize, setError }
+        function createStreamingAssistantBubble() {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message assistant';
+
+            const contentDiv = document.createElement('div');
+            contentDiv.innerHTML = '<span class="loading loading-dark"></span>';
+            messageDiv.appendChild(contentDiv);
+
+            const sourcesDiv = document.createElement('div');
+            sourcesDiv.className = 'sources';
+            sourcesDiv.style.display = 'none';
+            messageDiv.appendChild(sourcesDiv);
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            noDocMessage.style.display = 'none';
+
+            let accumulatedText = '';
+            let renderScheduled = false;
+            const RENDER_THROTTLE_MS = 60;
+            let lastRenderAt = 0;
+
+            function renderMarkdown() {
+                renderScheduled = false;
+                lastRenderAt = Date.now();
+                // Во время стриминга НЕ применяем подсветку (дорого на каждом токене) —
+                // только в finalize(). Показываем код моноширинным без подсветки.
+                contentDiv.innerHTML = renderAnswer(accumulatedText);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function scheduleRender() {
+                if (renderScheduled) return;
+                const elapsed = Date.now() - lastRenderAt;
+                if (elapsed >= RENDER_THROTTLE_MS) {
+                    renderMarkdown();
+                } else {
+                    renderScheduled = true;
+                    setTimeout(renderMarkdown, RENDER_THROTTLE_MS - elapsed);
+                }
+            }
+
+            return {
+                setSources(sources) {
+                    if (!sources || sources.length === 0) {
+                        sourcesDiv.style.display = 'none';
+                        return;
+                    }
+                    let html = `<div class="sources-title">[ ИСТОЧНИКИ ]</div>`;
+                    html += sources.map((s, i) => {
+                        let info = `[${i + 1}]`;
+                        if (s.metadata?.source === 'pdf' && s.metadata.pageNumber) {
+                            info += ` стр. ${s.metadata.pageNumber}`;
+                        }
+                        info += ` (${(s.score * 100).toFixed(0)}%)`;
+                        return `<div>${info} ${s.text.substring(0, 80)}...</div>`;
+                    }).join('');
+                    sourcesDiv.innerHTML = html;
+                    sourcesDiv.style.display = 'block';
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                },
+                appendToken(text) {
+                    // Первый токен — убираем лоадер
+                    if (accumulatedText === '') {
+                        contentDiv.innerHTML = '';
+                    }
+                    accumulatedText += text;
+                    scheduleRender();
+                },
+                finalize() {
+                    if (renderScheduled) {
+                        clearTimeout(renderScheduled);
+                        renderScheduled = false;
+                    }
+                    if (accumulatedText === '') {
+                        contentDiv.innerHTML = '<em>(пустой ответ)</em>';
+                    } else {
+                        renderMarkdown();
+                        // Подсветка кода только при финальном рендере.
+                        applyHighlight(contentDiv);
+                    }
+
+                    // Кнопка «Скопировать»
+                    const actions = document.createElement('div');
+                    actions.className = 'message-actions';
+                    const copyBtn = document.createElement('button');
+                    copyBtn.className = 'copy-btn';
+                    copyBtn.type = 'button';
+                    copyBtn.textContent = 'СКОПИРОВАТЬ';
+                    copyBtn.addEventListener('click', () => copyMessageToClipboard(accumulatedText, null, copyBtn));
+                    actions.appendChild(copyBtn);
+                    messageDiv.appendChild(actions);
+
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                    return accumulatedText;
+                },
+                setError(text) {
+                    contentDiv.innerHTML = `<div>${text}</div>`;
+                    sourcesDiv.style.display = 'none';
+                },
+                getAccumulatedText() {
+                    return accumulatedText;
+                }
+            };
+        }
+
+        // Парсит SSE-стрим из ReadableStream, вызывает колбэки для каждого события.
+        // Возвращает полный накопленный ответ.
+        async function consumeSseStream(response, handlers) {
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder('utf-8');
+            let buffer = '';
+
+            try {
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+
+                    // SSE-события разделены двойным переводом строки
+                    let sepIndex;
+                    while ((sepIndex = buffer.indexOf('\n\n')) !== -1) {
+                        const rawEvent = buffer.slice(0, sepIndex);
+                        buffer = buffer.slice(sepIndex + 2);
+                        parseSseEvent(rawEvent, handlers);
+                    }
+                }
+                // Остаток буфера
+                if (buffer.trim().length > 0) {
+                    parseSseEvent(buffer, handlers);
+                }
+            } finally {
+                reader.releaseLock();
+            }
+        }
+
+        function parseSseEvent(rawEvent, handlers) {
+            const lines = rawEvent.split('\n');
+            let event = 'message';
+            let dataStr = '';
+            for (const line of lines) {
+                if (line.startsWith('event:')) {
+                    event = line.slice(6).trim();
+                } else if (line.startsWith('data:')) {
+                    dataStr += line.slice(5).trim();
+                }
+            }
+            if (!dataStr) return;
+            let data;
+            try {
+                data = JSON.parse(dataStr);
+            } catch (e) {
+                console.warn('Failed to parse SSE data:', dataStr, e);
+                return;
+            }
+            handlers.onEvent(event, data);
+        }
+
+        async function sendMessage() {
+            const query = queryInput.value.trim();
+            if (!query) return;
+
+            // Сообщение пользователя — сразу в DOM и в историю
+            addMessage(query, 'user');
+            queryInput.value = '';
+            sendBtn.disabled = true;
+
+            const bubble = createStreamingAssistantBubble();
+            let receivedSources = null;
+            let finished = false;
+
+            try {
+                const response = await fetch('/api/chat/stream', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query })
+                });
+
+                if (!response.ok) {
+                    let errMsg = 'Ошибка при генерации ответа';
+                    try {
+                        const errData = await response.json();
+                        if (errData?.error) errMsg = errData.error;
+                    } catch (e) { /* ignore */ }
+                    bubble.setError(`Ошибка: ${errMsg}`);
+                    return;
+                }
+
+                await consumeSseStream(response, {
+                    onEvent(event, data) {
+                        switch (event) {
+                            case 'sources':
+                                receivedSources = data.sources || [];
+                                bubble.setSources(receivedSources);
+                                break;
+                            case 'token':
+                                if (typeof data.text === 'string') {
+                                    bubble.appendToken(data.text);
+                                }
+                                break;
+                            case 'done':
+                                // Полный ответ уже накоплен из токенов; серверное поле answer
+                                // используется как подтверждение завершения.
+                                finished = true;
+                                break;
+                            case 'error':
+                                bubble.setError(`Ошибка: ${data.error || 'неизвестная'}`);
+                                finished = true;
+                                break;
+                        }
+                    }
+                });
+
+                const fullText = bubble.finalize();
+
+                // Сохраняем в localStorage-историю только при успешном завершении
+                if (finished && fullText && fullText.length > 0) {
+                    const message = {
+                        role: 'assistant',
+                        text: fullText,
+                        sources: receivedSources,
+                        timestamp: Date.now()
+                    };
+                    saveMessageToHistory(currentDocumentId, message);
+                    if (currentDocumentId) {
+                        exportBtn.disabled = false;
+                        clearChatBtn.disabled = false;
+                    }
+                }
+            } catch (error) {
+                console.error('Streaming error:', error);
+                if (!finished) {
+                    bubble.setError('Ошибка при генерации ответа');
+                }
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        function addMessage(text, role, sources = null) {
+            const message = {
+                role,
+                text,
+                sources,
+                timestamp: Date.now()
+            };
+            appendMessageToDom(text, role, sources);
+            saveMessageToHistory(currentDocumentId, message);
+            // После первого сообщения экспорт и очистка становятся доступны
+            if (currentDocumentId) {
+                exportBtn.disabled = false;
+                clearChatBtn.disabled = false;
+            }
+        }
+
+        // Только рендер сообщения в DOM (без сохранения в историю)
+        function appendMessageToDom(text, role, sources = null) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            
+            // Для user — обычный текст с переносами; для assistant — рендер с подсветкой кода
+            const contentHtml = role === 'assistant'
+                ? renderAnswer(text)
+                : renderInline(text);
+            let html = `<div>${contentHtml}</div>`;
+            
+            if (sources && sources.length > 0) {
+                html += `<div class="sources">
+                    <div class="sources-title">[ ИСТОЧНИКИ ]</div>
+                    ${sources.map((s, i) => {
+                        let info = `[${i + 1}]`;
+                        if (s.metadata?.source === 'pdf' && s.metadata.pageNumber) {
+                            info += ` стр. ${s.metadata.pageNumber}`;
+                        }
+                        info += ` (${(s.score * 100).toFixed(0)}%)`;
+                        return `<div>${info} ${s.text.substring(0, 80)}...</div>`;
+                    }).join('')}
+                </div>`;
+            }
+            
+            messageDiv.innerHTML = html;
+
+            // Подсветка кода для ответов ассистента
+            if (role === 'assistant') {
+                applyHighlight(messageDiv);
+            }
+
+            // Кнопка «Скопировать» для ответов ассистента
+            if (role === 'assistant') {
+                const actions = document.createElement('div');
+                actions.className = 'message-actions';
+
+                const copyBtn = document.createElement('button');
+                copyBtn.className = 'copy-btn';
+                copyBtn.type = 'button';
+                copyBtn.textContent = 'СКОПИРОВАТЬ';
+                copyBtn.addEventListener('click', () => copyMessageToClipboard(text, sources, copyBtn));
+
+                actions.appendChild(copyBtn);
+                messageDiv.appendChild(actions);
+            }
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            // Скрываем плейсхолдер «нет сообщений» при появлении первого сообщения
+            noDocMessage.style.display = 'none';
+        }
+
+        // Копирование ответа ассистента в буфер обмена (текст + источники)
+        async function copyMessageToClipboard(text, sources, btn) {
+            let payload = text || '';
+            if (sources && sources.length > 0) {
+                payload += '\n\nИсточники:\n';
+                sources.forEach((s, i) => {
+                    let info = `[${i + 1}]`;
+                    if (s.metadata?.source === 'pdf' && s.metadata.pageNumber) {
+                        info += ` стр. ${s.metadata.pageNumber}`;
+                    }
+                    info += ` (${(s.score * 100).toFixed(0)}%)`;
+                    payload += `${info} ${s.text.substring(0, 120).replace(/\n/g, ' ')}...\n`;
+                });
+            }
+
+            const original = btn.textContent;
+            try {
+                let copied = false;
+                if (navigator.clipboard && window.isSecureContext) {
+                    try {
+                        await navigator.clipboard.writeText(payload);
+                        copied = true;
+                    } catch (e) {
+                        // Бывает, что clipboard недоступен (разрешения/Playwright) — падаем на фолбэк
+                        console.warn('clipboard.writeText failed, fallback to execCommand:', e);
+                    }
+                }
+                if (!copied) {
+                    // Фолбэк для не-secure контекста или заблокированного clipboard API
+                    const ta = document.createElement('textarea');
+                    ta.value = payload;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    copied = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+                if (copied) {
+                    btn.textContent = '✓ СКОПИРОВАНО';
+                    btn.classList.add('copied');
+                } else {
+                    btn.textContent = '✗ ОШИБКА';
+                }
+            } catch (e) {
+                console.error('Copy failed:', e);
+                btn.textContent = '✗ ОШИБКА';
+            } finally {
+                setTimeout(() => {
+                    btn.textContent = original;
+                    btn.classList.remove('copied');
+                }, 1500);
+            }
+        }
+
+        exportBtn.addEventListener('click', () => exportChatHistory(currentDocumentId));
+        clearChatBtn.addEventListener('click', clearChat);
+
+        sendBtn.addEventListener('click', sendMessage);
+        queryInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !sendBtn.disabled) sendMessage();
+        });
+
+        async function checkStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                // Загружаем список документов
+                if (data.documents) {
+                    documents = data.documents;
+                } else {
+                    await loadDocumentsList();
+                }
+                
+                // Сначала устанавливаем активный документ, потом рендерим список
+                if (data.hasDocument) {
+                    documentLoaded = true;
+                    queryInput.disabled = false;
+                    sendBtn.disabled = false;
+                    noDocMessage.style.display = 'none';
+                    currentDocumentId = data.documentId || null;
+                    if (data.fileName) {
+                        showLoadedDocument(data.fileName);
+                    }
+                    // Загружаем историю чата для активного документа
+                    renderChatHistory(currentDocumentId);
+                }
+                
+                renderDocumentsList();
+            } catch (error) {
+                console.error('Error checking status:', error);
+            }
+        }
+
+        async function loadDocumentsList() {
+            try {
+                const response = await fetch('/api/storage/documents');
+                const data = await response.json();
+                documents = data.documents || [];
+                renderDocumentsList();
+            } catch (error) {
+                console.error('Error loading documents list:', error);
+            }
+        }
+
+        function renderDocumentsList() {
+            if (documents.length === 0) {
+                noDocumentsMessage.style.display = 'block';
+                // Удаляем все элементы списка кроме сообщения
+                const items = documentsList.querySelectorAll('.document-item');
+                items.forEach(item => item.remove());
+                return;
+            }
+            
+            noDocumentsMessage.style.display = 'none';
+            
+            // Удаляем старые элементы
+            const items = documentsList.querySelectorAll('.document-item');
+            items.forEach(item => item.remove());
+            
+            // Добавляем актуальные
+            for (const doc of documents) {
+                const item = createDocumentItem(doc);
+                documentsList.appendChild(item);
+            }
+        }
+
+        function createDocumentItem(doc) {
+            const item = document.createElement('div');
+            item.className = 'document-item' + (doc.id === currentDocumentId ? ' active' : '');
+            item.dataset.documentId = doc.id;
+            
+            const info = document.createElement('div');
+            info.className = 'document-info';
+            
+            const name = document.createElement('div');
+            name.className = 'document-name';
+            name.textContent = doc.fileName;
+            name.title = doc.fileName;
+            
+            const meta = document.createElement('div');
+            meta.className = 'document-meta';
+            const metaParts = [
+                doc.fileType.toUpperCase(),
+                `${doc.chunksCount} фрагм.`,
+                new Date(doc.uploadedAt).toLocaleDateString('ru-RU')
+            ];
+            if (doc.metadata?.pageCount) {
+                metaParts.push(`${doc.metadata.pageCount} стр.`);
+            }
+            meta.textContent = metaParts.join(' · ');
+            
+            info.appendChild(name);
+            info.appendChild(meta);
+            
+            const actions = document.createElement('div');
+            actions.className = 'document-actions';
+            
+            const switchBtn = document.createElement('button');
+            switchBtn.className = 'doc-switch-btn';
+            switchBtn.textContent = doc.id === currentDocumentId ? 'АКТИВЕН' : 'ВЫБРАТЬ';
+            switchBtn.disabled = doc.id === currentDocumentId;
+            switchBtn.addEventListener('click', () => switchDocument(doc.id));
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'doc-delete-btn';
+            deleteBtn.textContent = '×';
+            deleteBtn.title = 'Удалить документ';
+            deleteBtn.addEventListener('click', () => deleteDocument(doc.id));
+            
+            actions.appendChild(switchBtn);
+            actions.appendChild(deleteBtn);
+            
+            item.appendChild(info);
+            item.appendChild(actions);
+            
+            return item;
+        }
+
+        async function switchDocument(documentId) {
+            try {
+                const response = await fetch(`/api/storage/load/${documentId}`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    currentDocumentId = documentId;
+                    const doc = documents.find(d => d.id === documentId);
+                    if (doc) {
+                        showLoadedDocument(doc.fileName);
+                    } else {
+                        updateActiveDocumentStatus();
+                    }
+                    documentLoaded = true;
+                    queryInput.disabled = false;
+                    sendBtn.disabled = false;
+                    noDocMessage.style.display = 'none';
+                    // Загружаем историю чата для выбранного документа
+                    renderChatHistory(currentDocumentId);
+                    renderDocumentsList();
+                } else {
+                    const data = await response.json();
+                    console.error('Failed to switch document:', data.error);
+                }
+            } catch (error) {
+                console.error('Error switching document:', error);
+            }
+        }
+
+        async function deleteDocument(documentId) {
+            if (!confirm('Удалить документ из хранилища?')) return;
+            
+            try {
+                const response = await fetch(`/api/storage/documents/${documentId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    // Удаляем историю удалённого документа из localStorage
+                    clearChatHistoryForDocument(documentId);
+                    if (data.documents) {
+                        documents = data.documents;
+                    }
+                    
+                    if (data.activeDocumentId && data.activeDocumentId !== currentDocumentId) {
+                        currentDocumentId = data.activeDocumentId;
+                        const activeDoc = documents.find(d => d.id === currentDocumentId);
+                        if (activeDoc) {
+                            showLoadedDocument(activeDoc.fileName);
+                            documentLoaded = true;
+                            queryInput.disabled = false;
+                            sendBtn.disabled = false;
+                            noDocMessage.style.display = 'none';
+                            // Загружаем историю нового активного документа
+                            renderChatHistory(currentDocumentId);
+                        } else {
+                            updateActiveDocumentStatus();
+                        }
+                    } else if (!data.activeDocumentId) {
+                        // Нет больше документов
+                        hideLoadedDocument();
+                        documentLoaded = false;
+                        queryInput.disabled = true;
+                        sendBtn.disabled = true;
+                        noDocMessage.style.display = 'block';
+                        noDocMessage.textContent = '> ОЖИДАНИЕ ФАЙЛА...';
+                        // Очищаем чат
+                        const items = chatMessages.querySelectorAll('.message');
+                        items.forEach(item => item.remove());
+                        updateActiveDocumentStatus();
+                    }
+                    
+                    renderDocumentsList();
+                } else {
+                    console.error('Failed to delete document');
+                }
+            } catch (error) {
+                console.error('Error deleting document:', error);
+            }
+        }
+
+        function showLoadedDocument(fileName) {
+            docName.textContent = fileName;
+            loadedDocument.style.display = 'flex';
+            updateActiveDocumentStatus();
+        }
+
+        // Обновляет строку статуса актуальным числом фрагментов активного документа
+        function updateActiveDocumentStatus() {
+            if (!currentDocumentId) {
+                uploadStatus.className = 'status';
+                uploadStatus.textContent = '';
+                return;
+            }
+            const doc = documents.find(d => d.id === currentDocumentId);
+            if (!doc) {
+                uploadStatus.className = 'status';
+                uploadStatus.textContent = '';
+                return;
+            }
+            uploadStatus.className = 'status success';
+            uploadStatus.textContent = `Активный документ: ${doc.chunksCount} фрагментов.`;
+        }
+
+        function hideLoadedDocument() {
+            loadedDocument.style.display = 'none';
+            docName.textContent = '';
+            currentDocumentId = null;
+        }
+
+        async function removeDocument() {
+            if (!currentDocumentId) {
+                // Если нет ID, просто очищаем локально
+                hideLoadedDocument();
+                documentLoaded = false;
+                queryInput.disabled = true;
+                sendBtn.disabled = true;
+                noDocMessage.style.display = 'block';
+                uploadStatus.className = 'status';
+                uploadStatus.textContent = '';
+                return;
+            }
+
+            await deleteDocument(currentDocumentId);
+        }
+
+        removeDocBtn.addEventListener('click', removeDocument);
+
+        checkStatus();
+    </script>
+</body>
+</html>

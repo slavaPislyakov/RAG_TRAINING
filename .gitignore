@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables
+.env
+
+# Logs
+*.log
+npm-debug.log*
+logs/
+
+# Uploaded files (keep directory)
+*.pdf
+*.txt
+!.env.example
+
+# Storage (saved embeddings)
+storage/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# cursor
+.cursor/
+.cursorignore

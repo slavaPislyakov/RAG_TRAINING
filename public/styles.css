@@ -1,0 +1,803 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    background: #0a0a0a;
+    min-height: 100vh;
+    padding: 40px 20px;
+    position: relative;
+    color: #e0e0e0;
+}
+
+/* Технологичная сетка на фоне */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+        linear-gradient(rgba(0, 255, 200, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 200, 0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.container {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+h1 {
+    font-size: 28px;
+    font-weight: 600;
+    color: #00ffc8;
+    margin-bottom: 36px;
+    text-align: center;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-bottom: 2px solid #00ffc8;
+    padding-bottom: 16px;
+}
+
+.main-content {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+}
+
+.content-area {
+    flex: 1;
+    min-width: 0;
+}
+
+.sidebar {
+    width: 280px;
+    flex-shrink: 0;
+}
+
+.sidebar-card {
+    background: #111111;
+    border: 1px solid #00ffc8;
+    padding: 20px;
+    position: sticky;
+    top: 20px;
+}
+
+.sidebar-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #00ffc8;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #333;
+}
+
+.sidebar-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.instruction-step {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.step-number {
+    width: 24px;
+    height: 24px;
+    background: #00ffc8;
+    color: #0a0a0a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.step-text {
+    font-size: 13px;
+    color: #b0b0b0;
+    line-height: 1.5;
+}
+
+.divider {
+    height: 1px;
+    background: #333;
+    margin: 4px 0;
+}
+
+.tip {
+    background: #1a1a1a;
+    border-left: 3px solid #00ffc8;
+    padding: 14px;
+}
+
+.tip-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #00ffc8;
+    margin-bottom: 8px;
+}
+
+.tip-text {
+    font-size: 12px;
+    color: #888;
+    line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+    .main-content {
+        flex-direction: column;
+    }
+    
+    .sidebar {
+        width: 100%;
+        order: -1;
+    }
+    
+    .sidebar-card {
+        position: static;
+    }
+}
+
+.card {
+    background: #111111;
+    border: 1px solid #333;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.card-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #00ffc8;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.card-header .card-title {
+    margin-bottom: 0;
+}
+
+.btn-small {
+    padding: 6px 14px;
+    font-size: 11px;
+    border-width: 1px;
+}
+
+.card-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-danger {
+    color: #ff5555;
+    border-color: #ff5555;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: #ff5555;
+    color: #0a0a0a;
+}
+
+.btn-danger:disabled {
+    color: #555;
+    border-color: #333;
+    cursor: not-allowed;
+}
+
+.file-input-wrapper {
+    position: relative;
+}
+
+.file-input-wrapper input[type=file] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+}
+
+.file-input-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    border: 2px dashed #444;
+    background: #0a0a0a;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #888;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.file-input-label:hover {
+    border-color: #00ffc8;
+    color: #00ffc8;
+    background: #111111;
+}
+
+.file-input-label.selected {
+    border-color: #00ffc8;
+    border-style: solid;
+    color: #00ffc8;
+    background: #0a1a15;
+}
+
+.btn {
+    padding: 14px 32px;
+    background: #0a0a0a;
+    color: #00ffc8;
+    border: 2px solid #00ffc8;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn:hover {
+    background: #00ffc8;
+    color: #0a0a0a;
+}
+
+.btn:active {
+    background: #00d4a8;
+    border-color: #00d4a8;
+}
+
+.btn.active {
+    background: #00ffc8;
+    color: #0a0a0a;
+}
+
+.btn:disabled {
+    background: #1a1a1a;
+    border-color: #333;
+    color: #444;
+    cursor: not-allowed;
+}
+
+.btn-full {
+    width: 100%;
+    margin-top: 16px;
+}
+
+.status {
+    margin-top: 16px;
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    display: none;
+}
+
+.status.success {
+    background: #0a1a15;
+    color: #00ffc8;
+    border: 1px solid #00ffc8;
+    display: block;
+}
+
+.status.error {
+    background: #1a0a0a;
+    color: #ff4444;
+    border: 1px solid #ff4444;
+    display: block;
+}
+
+.progress-container {
+    margin-top: 16px;
+    display: none;
+}
+
+.progress-container.active {
+    display: block;
+}
+
+.progress-bar {
+    height: 4px;
+    background: #1a1a1a;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #00ffc8;
+    transition: width 0.3s ease;
+}
+
+.progress-text {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #666;
+    text-align: center;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+}
+
+.progress-stages {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.progress-stage {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12px;
+    color: #555;
+    border-left: 2px solid #222;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.progress-stage.pending {
+    color: #444;
+    border-left-color: #222;
+}
+
+.progress-stage.active {
+    color: #00ffc8;
+    border-left-color: #00ffc8;
+}
+
+.progress-stage.done {
+    color: #888;
+    border-left-color: #444;
+}
+
+.progress-stage-icon {
+    width: 28px;
+    flex-shrink: 0;
+    color: inherit;
+}
+
+.progress-stage.active .progress-stage-icon {
+    animation: progress-blink 1s infinite;
+}
+
+.progress-stage-label {
+    flex: 1;
+}
+
+.progress-stage-detail {
+    color: inherit;
+    opacity: 0.8;
+    font-size: 11px;
+}
+
+@keyframes progress-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+.chat-messages {
+    height: 400px;
+    overflow-y: auto;
+    border: 1px solid #333;
+    padding: 20px;
+    margin-bottom: 16px;
+    background: #0a0a0a;
+}
+
+.chat-messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+    background: #111111;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+    background: #333;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+    background: #444;
+}
+
+.message {
+    margin-bottom: 16px;
+    padding: 16px 20px;
+    max-width: 85%;
+    font-size: 14px;
+    line-height: 1.7;
+    position: relative;
+}
+
+.message.user {
+    background: #0a1a15;
+    border: 1px solid #00ffc8;
+    color: #00ffc8;
+    margin-left: auto;
+}
+
+.message.assistant {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    color: #d0d0d0;
+}
+
+.message pre {
+    background: #282c34;
+    padding: 14px;
+    overflow-x: auto;
+    margin: 12px 0;
+    font-size: 13px;
+    border: 1px solid #222;
+    border-radius: 4px;
+}
+
+.message code {
+    background: #111111;
+    padding: 3px 8px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    border: 1px solid #222;
+}
+
+.message code.inline-code {
+    background: #111111;
+    border: 1px solid #222;
+    border-radius: 3px;
+    color: #e0e0e0;
+}
+
+.message pre code {
+    background: transparent;
+    padding: 0;
+    border: none;
+    color: #abb2bf;
+}
+
+/* ===== Подсветка синтаксиса (atom-one-dark, локально — не зависит от CDN) ===== */
+.message pre code.hljs { color: #abb2bf !important; background: transparent !important; }
+.message pre code.hljs .hljs-comment,
+.message pre code.hljs .hljs-quote { color: #5c6370 !important; font-style: italic; }
+.message pre code.hljs .hljs-doctag,
+.message pre code.hljs .hljs-keyword,
+.message pre code.hljs .hljs-formula,
+.message pre code.hljs .hljs-section,
+.message pre code.hljs .hljs-name,
+.message pre code.hljs .hljs-selector-tag,
+.message pre code.hljs .hljs-deletion,
+.message pre code.hljs .hljs-subst { color: #c678dd !important; }
+.message pre code.hljs .hljs-literal { color: #56b6c2 !important; }
+.message pre code.hljs .hljs-string,
+.message pre code.hljs .hljs-regexp,
+.message pre code.hljs .hljs-addition,
+.message pre code.hljs .hljs-attribute,
+.message pre code.hljs .hljs-meta .hljs-string { color: #98c379 !important; }
+.message pre code.hljs .hljs-attr,
+.message pre code.hljs .hljs-variable,
+.message pre code.hljs .hljs-template-variable,
+.message pre code.hljs .hljs-type,
+.message pre code.hljs .hljs-selector-class,
+.message pre code.hljs .hljs-selector-attr,
+.message pre code.hljs .hljs-selector-pseudo,
+.message pre code.hljs .hljs-number { color: #d19a66 !important; }
+.message pre code.hljs .hljs-symbol,
+.message pre code.hljs .hljs-bullet,
+.message pre code.hljs .hljs-link,
+.message pre code.hljs .hljs-meta,
+.message pre code.hljs .hljs-selector-id,
+.message pre code.hljs .hljs-title { color: #61afef !important; }
+.message pre code.hljs .hljs-built_in,
+.message pre code.hljs .hljs-title.class_,
+.message pre code.hljs .hljs-class .hljs-title { color: #e5c07b !important; }
+.message pre code.hljs .hljs-emphasis { font-style: italic; }
+.message pre code.hljs .hljs-strong { font-weight: bold; }
+.message pre code.hljs .hljs-link { text-decoration: underline; }
+
+.sources {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #222;
+    font-size: 12px;
+    color: #888;
+}
+
+.sources-title {
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.message-actions {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #222;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.copy-btn {
+    padding: 4px 12px;
+    background: transparent;
+    color: #888;
+    border: 1px solid #333;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+}
+
+.copy-btn:hover {
+    color: #00ffc8;
+    border-color: #00ffc8;
+    background: #0a1a15;
+}
+
+.copy-btn.copied {
+    color: #00ffc8;
+    border-color: #00ffc8;
+}
+
+.chat-input-wrapper {
+    display: flex;
+    gap: 12px;
+}
+
+.chat-input {
+    flex: 1;
+    padding: 14px 18px;
+    border: 2px solid #333;
+    font-size: 14px;
+    outline: none;
+    background: #0a0a0a;
+    color: #e0e0e0;
+    transition: all 0.2s ease;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+}
+
+.chat-input::placeholder {
+    color: #555;
+}
+
+.chat-input:focus {
+    border-color: #00ffc8;
+    color: #ffffff;
+}
+
+.chat-input:disabled {
+    background: #111111;
+    border-color: #222;
+    color: #444;
+}
+
+.no-document {
+    text-align: center;
+    color: #444;
+    padding: 40px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.loaded-document {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: #0a1a15;
+    border: 1px solid #00ffc8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.loaded-document .doc-name {
+    color: #00ffc8;
+    font-size: 13px;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.loaded-document .doc-remove {
+    background: transparent;
+    border: none;
+    color: #ff4444;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.loaded-document .doc-remove:hover {
+    color: #ff6666;
+    transform: scale(1.2);
+}
+
+/* Список документов */
+.documents-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.documents-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.documents-list::-webkit-scrollbar-track {
+    background: #111111;
+}
+
+.documents-list::-webkit-scrollbar-thumb {
+    background: #333;
+}
+
+.documents-list::-webkit-scrollbar-thumb:hover {
+    background: #444;
+}
+
+.document-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: #0a0a0a;
+    border: 1px solid #333;
+    transition: all 0.2s ease;
+}
+
+.document-item:hover {
+    border-color: #444;
+    background: #111111;
+}
+
+.document-item.active {
+    border-color: #00ffc8;
+    background: #0a1a15;
+}
+
+.document-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.document-name {
+    color: #e0e0e0;
+    font-size: 13px;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.document-item.active .document-name {
+    color: #00ffc8;
+}
+
+.document-meta {
+    color: #666;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.document-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.doc-switch-btn {
+    padding: 6px 12px;
+    background: transparent;
+    color: #00ffc8;
+    border: 1px solid #00ffc8;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+}
+
+.doc-switch-btn:hover:not(:disabled) {
+    background: #00ffc8;
+    color: #0a0a0a;
+}
+
+.doc-switch-btn:disabled {
+    background: #00ffc8;
+    color: #0a0a0a;
+    cursor: default;
+    opacity: 0.7;
+}
+
+.doc-delete-btn {
+    background: transparent;
+    border: none;
+    color: #ff4444;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+    transition: all 0.2s ease;
+}
+
+.doc-delete-btn:hover {
+    color: #ff6666;
+    transform: scale(1.2);
+}
+
+.loading {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #333;
+    border-top-color: #00ffc8;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Адаптивность для мобильных */
+@media (max-width: 600px) {
+    h1 {
+        font-size: 20px;
+    }
+    
+    .card {
+        padding: 16px;
+    }
+    
+    .btn {
+        padding: 12px 20px;
+        font-size: 12px;
+    }
+    
+    .chat-messages {
+        height: 300px;
+    }
+}

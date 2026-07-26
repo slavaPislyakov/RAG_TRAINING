@@ -1,0 +1,19 @@
+services:
+  rag-app:
+    build: .
+    container_name: rag-app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PERPLEXITY_API_KEY=${PERPLEXITY_API_KEY}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

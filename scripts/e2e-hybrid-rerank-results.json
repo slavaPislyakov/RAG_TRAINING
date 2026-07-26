@@ -1,0 +1,513 @@
+[
+  {
+    "query": "что такое паттерн Singleton?",
+    "modes": [
+      {
+        "mode": "A) pure vector",
+        "results": [
+          {
+            "id": "chunk-43",
+            "preview": "с помощью современных возможностей JavaScript.. Мы также рассказали о.«прототипе» JavaScript, о том,…",
+            "score": 0.6655685351176028
+          },
+          {
+            "id": "chunk-47",
+            "preview": "создания только одного экземпляра одиночки Характерной чертой синглтона является концепция.«единстве…",
+            "score": 0.6384710709127307
+          },
+          {
+            "id": "chunk-64",
+            "preview": "позволяет изменять на- чальные значения прототипа и влиять на все клонированные экземпляры. Паттерн …",
+            "score": 0.5955112765651065
+          },
+          {
+            "id": "chunk-46",
+            "preview": "часть класса static getInstance() { if (!Logger loggerInstance) { Logger loggerInstance = new Logger…",
+            "score": 0.5882220823134213
+          },
+          {
+            "id": "chunk-32",
+            "preview": "ва 1. Работа с порождающими паттернами проектирования 21 y реализация паттерна проектирования Одиноч…",
+            "score": 0.5719072970326176
+          }
+        ]
+      },
+      {
+        "mode": "B) hybrid (alpha=0.7)",
+        "results": [
+          {
+            "id": "chunk-43",
+            "preview": "с помощью современных возможностей JavaScript.. Мы также рассказали о.«прототипе» JavaScript, о том,…",
+            "score": 0.7,
+            "vectorScore": 0.6655685351176028,
+            "bm25Score": 0,
+            "hybridScore": 0.7
+          },
+          {
+            "id": "chunk-47",
+            "preview": "создания только одного экземпляра одиночки Характерной чертой синглтона является концепция.«единстве…",
+            "score": 0.4974805230932424,
+            "vectorScore": 0.6384710709127307,
+            "bm25Score": 0,
+            "hybridScore": 0.4974805230932424
+          },
+          {
+            "id": "chunk-9",
+            "preview": "...66 Преимущества и недостатки.....................................................................…",
+            "score": 0.30000000000000004,
+            "bm25Score": 1,
+            "hybridScore": 0.30000000000000004
+          },
+          {
+            "id": "chunk-64",
+            "preview": "позволяет изменять на- чальные значения прототипа и влиять на все клонированные экземпляры. Паттерн …",
+            "score": 0.17641007113049262,
+            "vectorScore": 0.5955112765651065,
+            "bm25Score": 0,
+            "hybridScore": 0.17641007113049262
+          },
+          {
+            "id": "chunk-11",
+            "preview": "..........................................95 Резюме.................................................…",
+            "score": 0.1496195039458848,
+            "bm25Score": 0.4987316798196159,
+            "hybridScore": 0.1496195039458848
+          }
+        ]
+      },
+      {
+        "mode": "C) hybrid + rerank",
+        "results": [
+          {
+            "id": "chunk-43",
+            "preview": "с помощью современных возможностей JavaScript.. Мы также рассказали о.«прототипе» JavaScript, о том,…",
+            "score": 0.9372861513901822,
+            "vectorScore": 0.6655685351176028,
+            "bm25Score": 0.7909538379672744,
+            "hybridScore": 0.9372861513901822,
+            "rerankScore": 0.8963276551085381
+          },
+          {
+            "id": "chunk-64",
+            "preview": "позволяет изменять на- чальные значения прототипа и влиять на все клонированные экземпляры. Паттерн …",
+            "score": 0.4548489185048697,
+            "vectorScore": 0.5955112765651065,
+            "bm25Score": 0,
+            "hybridScore": 0.4548489185048697,
+            "rerankScore": 0.8311168632552998
+          },
+          {
+            "id": "chunk-47",
+            "preview": "создания только одного экземпляра одиночки Характерной чертой синглтона является концепция.«единстве…",
+            "score": 0.6051779531078543,
+            "vectorScore": 0.6384710709127307,
+            "bm25Score": 0,
+            "hybridScore": 0.6051779531078543,
+            "rerankScore": 0.5854735430011412
+          },
+          {
+            "id": "chunk-55",
+            "preview": "ярами экспортов. Поэтому в JavaScript можно создать объект-одиночку следующим образом. class MySingl…",
+            "score": 0.24752042328103002,
+            "vectorScore": 0.4703256660872952,
+            "bm25Score": 0.7691100172941335,
+            "hybridScore": 0.24752042328103002,
+            "rerankScore": 0.04712292634726403
+          },
+          {
+            "id": "chunk-57",
+            "preview": "e); } } error(message) { if (this isLevelEnabled('error')) { this.#transport error(message); } } } e…",
+            "score": 0.25116849313289624,
+            "vectorScore": 0.5373051608288795,
+            "bm25Score": 0,
+            "hybridScore": 0.25116849313289624,
+            "rerankScore": 0.02997508630056108
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "query": "как создать только один экземпляр класса",
+    "modes": [
+      {
+        "mode": "A) pure vector",
+        "results": [
+          {
+            "id": "chunk-47",
+            "preview": "создания только одного экземпляра одиночки Характерной чертой синглтона является концепция.«единстве…",
+            "score": 0.654716866107256
+          },
+          {
+            "id": "chunk-46",
+            "preview": "часть класса static getInstance() { if (!Logger loggerInstance) { Logger loggerInstance = new Logger…",
+            "score": 0.6422439981537909
+          },
+          {
+            "id": "chunk-55",
+            "preview": "ярами экспортов. Поэтому в JavaScript можно создать объект-одиночку следующим образом. class MySingl…",
+            "score": 0.5899375344751772
+          },
+          {
+            "id": "chunk-54",
+            "preview": "loggerInstance = null; ^ SyntaxError: Private field '#loggerInstance' must be declared in an enclosi…",
+            "score": 0.5865178518208032
+          },
+          {
+            "id": "chunk-50",
+            "preview": "уле журнала, его полезно сопровождать. оператором export default: export class Logger { // изменений…",
+            "score": 0.5725382992428683
+          }
+        ]
+      },
+      {
+        "mode": "B) hybrid (alpha=0.7)",
+        "results": [
+          {
+            "id": "chunk-46",
+            "preview": "часть класса static getInstance() { if (!Logger loggerInstance) { Logger loggerInstance = new Logger…",
+            "score": 0.8411320004213679,
+            "vectorScore": 0.6422439981537909,
+            "bm25Score": 0.8245878001379217,
+            "hybridScore": 0.8411320004213679
+          },
+          {
+            "id": "chunk-47",
+            "preview": "создания только одного экземпляра одиночки Характерной чертой синглтона является концепция.«единстве…",
+            "score": 0.7,
+            "vectorScore": 0.654716866107256,
+            "bm25Score": 0,
+            "hybridScore": 0.7
+          },
+          {
+            "id": "chunk-55",
+            "preview": "ярами экспортов. Поэтому в JavaScript можно создать объект-одиночку следующим образом. class MySingl…",
+            "score": 0.44820731399118907,
+            "vectorScore": 0.5899375344751772,
+            "bm25Score": 1,
+            "hybridScore": 0.44820731399118907
+          },
+          {
+            "id": "chunk-54",
+            "preview": "loggerInstance = null; ^ SyntaxError: Private field '#loggerInstance' must be declared in an enclosi…",
+            "score": 0.26750789920175744,
+            "vectorScore": 0.5865178518208032,
+            "bm25Score": 0.4947652184815999,
+            "hybridScore": 0.26750789920175744
+          },
+          {
+            "id": "chunk-85",
+            "preview": "изация структурных паттернов проектирования 57 const instance = new CoinFlyweight(amount, currency);…",
+            "score": 0.06556328756817767,
+            "bm25Score": 0.21854429189392555,
+            "hybridScore": 0.06556328756817767
+          }
+        ]
+      },
+      {
+        "mode": "C) hybrid + rerank",
+        "results": [
+          {
+            "id": "chunk-55",
+            "preview": "ярами экспортов. Поэтому в JavaScript можно создать объект-одиночку следующим образом. class MySingl…",
+            "score": 0.736564829054968,
+            "vectorScore": 0.5899375344751772,
+            "bm25Score": 1,
+            "hybridScore": 0.736564829054968,
+            "rerankScore": 0.8480212783482843
+          },
+          {
+            "id": "chunk-47",
+            "preview": "создания только одного экземпляра одиночки Характерной чертой синглтона является концепция.«единстве…",
+            "score": 0.7,
+            "vectorScore": 0.654716866107256,
+            "bm25Score": 0,
+            "hybridScore": 0.7,
+            "rerankScore": 0.834824490960323
+          },
+          {
+            "id": "chunk-46",
+            "preview": "часть класса static getInstance() { if (!Logger loggerInstance) { Logger loggerInstance = new Logger…",
+            "score": 0.9334043776455686,
+            "vectorScore": 0.6422439981537909,
+            "bm25Score": 0.9470907474991961,
+            "hybridScore": 0.9334043776455686,
+            "rerankScore": 0.6153383215124811
+          },
+          {
+            "id": "chunk-54",
+            "preview": "loggerInstance = null; ^ SyntaxError: Private field '#loggerInstance' must be declared in an enclosi…",
+            "score": 0.6769402550828778,
+            "vectorScore": 0.5865178518208032,
+            "bm25Score": 0.847606981449615,
+            "hybridScore": 0.6769402550828778,
+            "rerankScore": 0.4332110273372351
+          },
+          {
+            "id": "chunk-45",
+            "preview": "loggerInstance) { throw new TypeError( 'Logger is not constructable, use getInstance() instead' ); }…",
+            "score": 0.4894675828783792,
+            "vectorScore": 0.5514270578112112,
+            "bm25Score": 0.6983718775409863,
+            "hybridScore": 0.4894675828783792,
+            "rerankScore": 0.32468302685706824
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "query": "покажи реализацию паттерна Singleton на JavaScript",
+    "modes": [
+      {
+        "mode": "A) pure vector",
+        "results": [
+          {
+            "id": "chunk-43",
+            "preview": "с помощью современных возможностей JavaScript.. Мы также рассказали о.«прототипе» JavaScript, о том,…",
+            "score": 0.736793168218089
+          },
+          {
+            "id": "chunk-5",
+            "preview": "....................................................................................................…",
+            "score": 0.6650999880826017
+          },
+          {
+            "id": "chunk-57",
+            "preview": "e); } } error(message) { if (this isLevelEnabled('error')) { this.#transport error(message); } } } e…",
+            "score": 0.6582113832493597
+          },
+          {
+            "id": "chunk-55",
+            "preview": "ярами экспортов. Поэтому в JavaScript можно создать объект-одиночку следующим образом. class MySingl…",
+            "score": 0.6563222357089586
+          },
+          {
+            "id": "chunk-32",
+            "preview": "ва 1. Работа с порождающими паттернами проектирования 21 y реализация паттерна проектирования Одиноч…",
+            "score": 0.6397521886338847
+          }
+        ]
+      },
+      {
+        "mode": "B) hybrid (alpha=0.7)",
+        "results": [
+          {
+            "id": "chunk-43",
+            "preview": "с помощью современных возможностей JavaScript.. Мы также рассказали о.«прототипе» JavaScript, о том,…",
+            "score": 0.7,
+            "vectorScore": 0.736793168218089,
+            "bm25Score": 0,
+            "hybridScore": 0.7
+          },
+          {
+            "id": "chunk-24",
+            "preview": "и приложения для обеспечения высокой производительности при росте. размера системы. Здесь вы найдете…",
+            "score": 0.30000000000000004,
+            "bm25Score": 1,
+            "hybridScore": 0.30000000000000004
+          },
+          {
+            "id": "chunk-55",
+            "preview": "ярами экспортов. Поэтому в JavaScript можно создать объект-одиночку следующим образом. class MySingl…",
+            "score": 0.2875662328988826,
+            "vectorScore": 0.6563222357089586,
+            "bm25Score": 0.5601302340916585,
+            "hybridScore": 0.2875662328988826
+          },
+          {
+            "id": "chunk-25",
+            "preview": "жений. Структура издания В главе.1.«Работа с порождающими паттернами проектирования» говорится. о по…",
+            "score": 0.2584817012858555,
+            "bm25Score": 0.8616056709528516,
+            "hybridScore": 0.2584817012858555
+          },
+          {
+            "id": "chunk-5",
+            "preview": "....................................................................................................…",
+            "score": 0.1828450175392713,
+            "vectorScore": 0.6650999880826017,
+            "bm25Score": 0,
+            "hybridScore": 0.1828450175392713
+          }
+        ]
+      },
+      {
+        "mode": "C) hybrid + rerank",
+        "results": [
+          {
+            "id": "chunk-24",
+            "preview": "и приложения для обеспечения высокой производительности при росте. размера системы. Здесь вы найдете…",
+            "score": 0.30000000000000004,
+            "bm25Score": 1,
+            "hybridScore": 0.30000000000000004,
+            "rerankScore": 0.9168677173402773
+          },
+          {
+            "id": "chunk-55",
+            "preview": "ярами экспортов. Поэтому в JavaScript можно создать объект-одиночку следующим образом. class MySingl…",
+            "score": 0.5968852736947532,
+            "vectorScore": 0.6563222357089586,
+            "bm25Score": 0.7424717691342535,
+            "hybridScore": 0.5968852736947532,
+            "rerankScore": 0.8661237765283594
+          },
+          {
+            "id": "chunk-43",
+            "preview": "с помощью современных возможностей JavaScript.. Мы также рассказали о.«прототипе» JavaScript, о том,…",
+            "score": 0.7,
+            "vectorScore": 0.736793168218089,
+            "bm25Score": 0,
+            "hybridScore": 0.7,
+            "rerankScore": 0.8462628856196269
+          },
+          {
+            "id": "chunk-25",
+            "preview": "жений. Структура издания В главе.1.«Работа с порождающими паттернами проектирования» говорится. о по…",
+            "score": 0.27569250072386836,
+            "bm25Score": 0.9189750024128943,
+            "hybridScore": 0.27569250072386836,
+            "rerankScore": 0.8120748149924456
+          },
+          {
+            "id": "chunk-64",
+            "preview": "позволяет изменять на- чальные значения прототипа и влиять на все клонированные экземпляры. Паттерн …",
+            "score": 0.23232964632294226,
+            "vectorScore": 0.6213009269197729,
+            "bm25Score": 0,
+            "hybridScore": 0.23232964632294226,
+            "rerankScore": 0.7630599704578404
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "query": "Factory Method для создания объектов",
+    "modes": [
+      {
+        "mode": "A) pure vector",
+        "results": [
+          {
+            "id": "chunk-58",
+            "preview": "гих. объектов. Само название подразумевает некое предприятие, которое преоб- разует предметы из одно…",
+            "score": 0.605422263564292
+          },
+          {
+            "id": "chunk-57",
+            "preview": "e); } } error(message) { if (this isLevelEnabled('error')) { this.#transport error(message); } } } e…",
+            "score": 0.5411876513089613
+          },
+          {
+            "id": "chunk-32",
+            "preview": "ва 1. Работа с порождающими паттернами проектирования 21 y реализация паттерна проектирования Одиноч…",
+            "score": 0.5148927916606272
+          },
+          {
+            "id": "chunk-61",
+            "preview": "makeTopFloor в наших примерах возвращает ли- тералы объектов, как упоминалось ранее в данной главе,.…",
+            "score": 0.51316046562774
+          },
+          {
+            "id": "chunk-63",
+            "preview": "Scraper topFloor level > 100, 'topFloor works in skyScraper'); Одна из причин, по которой прямое исп…",
+            "score": 0.49897808940480287
+          }
+        ]
+      },
+      {
+        "mode": "B) hybrid (alpha=0.7)",
+        "results": [
+          {
+            "id": "chunk-58",
+            "preview": "гих. объектов. Само название подразумевает некое предприятие, которое преоб- разует предметы из одно…",
+            "score": 0.7,
+            "vectorScore": 0.605422263564292,
+            "bm25Score": 0,
+            "hybridScore": 0.7
+          },
+          {
+            "id": "chunk-57",
+            "preview": "e); } } error(message) { if (this isLevelEnabled('error')) { this.#transport error(message); } } } e…",
+            "score": 0.32502621115596786,
+            "vectorScore": 0.5411876513089613,
+            "bm25Score": 0.158156559018018,
+            "hybridScore": 0.32502621115596786
+          },
+          {
+            "id": "chunk-24",
+            "preview": "и приложения для обеспечения высокой производительности при росте. размера системы. Здесь вы найдете…",
+            "score": 0.30000000000000004,
+            "bm25Score": 1,
+            "hybridScore": 0.30000000000000004
+          },
+          {
+            "id": "chunk-25",
+            "preview": "жений. Структура издания В главе.1.«Работа с порождающими паттернами проектирования» говорится. о по…",
+            "score": 0.17798224505065618,
+            "bm25Score": 0.5932741501688539,
+            "hybridScore": 0.17798224505065618
+          },
+          {
+            "id": "chunk-32",
+            "preview": "ва 1. Работа с порождающими паттернами проектирования 21 y реализация паттерна проектирования Одиноч…",
+            "score": 0.10465853736988105,
+            "vectorScore": 0.5148927916606272,
+            "bm25Score": 0,
+            "hybridScore": 0.10465853736988105
+          }
+        ]
+      },
+      {
+        "mode": "C) hybrid + rerank",
+        "results": [
+          {
+            "id": "chunk-58",
+            "preview": "гих. объектов. Само название подразумевает некое предприятие, которое преоб- разует предметы из одно…",
+            "score": 0.7,
+            "vectorScore": 0.605422263564292,
+            "bm25Score": 0,
+            "hybridScore": 0.7,
+            "rerankScore": 0.9668180119310401
+          },
+          {
+            "id": "chunk-63",
+            "preview": "Scraper topFloor level > 100, 'topFloor works in skyScraper'); Одна из причин, по которой прямое исп…",
+            "score": 0.3034101509486523,
+            "vectorScore": 0.49897808940480287,
+            "bm25Score": 0.09067049272116466,
+            "hybridScore": 0.3034101509486523,
+            "rerankScore": 0.7539756046232315
+          },
+          {
+            "id": "chunk-64",
+            "preview": "позволяет изменять на- чальные значения прототипа и влиять на все клонированные экземпляры. Паттерн …",
+            "score": 0.2561119681282302,
+            "vectorScore": 0.4837769915669275,
+            "bm25Score": 0.13474594064949613,
+            "hybridScore": 0.2561119681282302,
+            "rerankScore": 0.5337122350785118
+          },
+          {
+            "id": "chunk-57",
+            "preview": "e); } } error(message) { if (this isLevelEnabled('error')) { this.#transport error(message); } } } e…",
+            "score": 0.5257373014405475,
+            "vectorScore": 0.5411876513089613,
+            "bm25Score": 0.27159154535274377,
+            "hybridScore": 0.5257373014405475,
+            "rerankScore": 0.5247294130396607
+          },
+          {
+            "id": "chunk-61",
+            "preview": "makeTopFloor в наших примерах возвращает ли- тералы объектов, как упоминалось ранее в данной главе,.…",
+            "score": 0.33267393796721173,
+            "vectorScore": 0.51316046562774,
+            "bm25Score": 0,
+            "hybridScore": 0.33267393796721173,
+            "rerankScore": 0.5192375688245695
+          }
+        ]
+      }
+    ]
+  }
+]
